@@ -1,0 +1,158 @@
+{
+  "bola": {
+    "radius_mm": 3.0,
+    "rho_kgm3": 7850.0,
+    "massa_g": 0.8878,
+    "volume_cm3": 0.1131
+  },
+  "eksperimen_1_fluida": {
+    "gliserin": {
+      "nama": "Gliserin",
+      "rho_kgm3": 1260.0,
+      "eta_Pas": 1.412,
+      "vt_stokes_ms": 0.0916,
+      "vt_kuadratik_ms": 0.9345,
+      "vt_white_rk4_ms": 0.0851,
+      "Re_terminal": 0.456,
+      "t99_s": 0.046,
+      "y99_cm": 0.31,
+      "dev_stokes_pct": 7.56,
+      "dev_kuadratik_pct": 997.74
+    },
+    "oli": {
+      "nama": "Oli SAE 30",
+      "rho_kgm3": 890.0,
+      "eta_Pas": 0.29,
+      "vt_stokes_ms": 0.4709,
+      "vt_kuadratik_ms": 1.1427,
+      "vt_white_rk4_ms": 0.3105,
+      "Re_terminal": 5.717,
+      "t99_s": 0.138,
+      "y99_cm": 3.31,
+      "dev_stokes_pct": 51.67,
+      "dev_kuadratik_pct": 268.08
+    },
+    "air": {
+      "nama": "Air",
+      "rho_kgm3": 998.0,
+      "eta_Pas": 0.001002,
+      "vt_stokes_ms": 134.1679,
+      "vt_kuadratik_ms": 1.0707,
+      "vt_white_rk4_ms": 1.0606,
+      "Re_terminal": 6338.362,
+      "t99_s": 0.334,
+      "y99_cm": 26.22,
+      "dev_stokes_pct": 12549.86,
+      "dev_kuadratik_pct": 0.95
+    }
+  },
+  "eksperimen_2_variasi_radius_oli": [
+    {
+      "radius_mm": 1.0,
+      "massa_g": 0.0329,
+      "vt_stokes_ms": 0.0523,
+      "vt_kuadratik_ms": 0.6598,
+      "vt_white_rk4_ms": 0.0496,
+      "Re_terminal": 0.305,
+      "t99_s": 0.0255,
+      "dev_stokes_pct": 5.42
+    },
+    {
+      "radius_mm": 3.0,
+      "massa_g": 0.8878,
+      "vt_stokes_ms": 0.4709,
+      "vt_kuadratik_ms": 1.1427,
+      "vt_white_rk4_ms": 0.3105,
+      "Re_terminal": 5.717,
+      "t99_s": 0.138,
+      "dev_stokes_pct": 51.67
+    },
+    {
+      "radius_mm": 5.0,
+      "massa_g": 4.1103,
+      "vt_stokes_ms": 1.308,
+      "vt_kuadratik_ms": 1.4752,
+      "vt_white_rk4_ms": 0.6006,
+      "Re_terminal": 18.432,
+      "t99_s": 0.245,
+      "dev_stokes_pct": 117.79
+    }
+  ],
+  "analisis_added_mass": {
+    "cam": 0.5,
+    "oli_t001_pure_ms": 0.078435,
+    "oli_t001_am_ms": 0.074667,
+    "oli_penurunan_t001_pct": 4.8,
+    "oli_t99_pure_s": 0.138,
+    "oli_t99_am_s": 0.146,
+    "oli_vt_pure_ms": 0.310455,
+    "oli_vt_am_ms": 0.310455,
+    "air_t005_pure_ms": 0.403069,
+    "air_t005_am_ms": 0.381366,
+    "air_penurunan_t005_pct": 5.38,
+    "air_t99_pure_s": 0.334,
+    "air_t99_am_s": 0.3525
+  },
+  "uji_konsistensi": {
+    "residu_keseimbangan_gaya_akhir_pct": {
+      "gliserin": 0.0,
+      "oli": 0.0,
+      "air": 0.16022
+    },
+    "rasio_limit_white_vs_stokes_Re1e-4": 1.000026,
+    "deviasi_vt_added_mass_oli_pct": 5e-06,
+    "kecepatan_monoton_naik": true,
+    "semua_uji_lulus": true
+  },
+  "konvergensi_error_oli": [
+    {
+      "dt": 0.02,
+      "rel_euler_pct": 19.606060089637324,
+      "rel_rk4_pct": 0.01747919387081148,
+      "abs_euler": 0.0376885840627027,
+      "abs_rk4": 3.6431913374379565e-05
+    },
+    {
+      "dt": 0.01,
+      "rel_euler_pct": 9.519832499316971,
+      "rel_rk4_pct": 0.0010305769135288386,
+      "abs_euler": 0.01737244434721308,
+      "abs_rk4": 1.9547357224536377e-06
+    },
+    {
+      "dt": 0.005,
+      "rel_euler_pct": 4.688905606845492,
+      "rel_rk4_pct": 6.250926252437342e-05,
+      "abs_euler": 0.00831788797473837,
+      "abs_rk4": 1.1342665567903865e-07
+    },
+    {
+      "dt": 0.0025,
+      "rel_euler_pct": 2.3266868946640225,
+      "rel_rk4_pct": 3.847935240038343e-06,
+      "abs_euler": 0.00407801059056051,
+      "abs_rk4": 6.8211110648697115e-09
+    },
+    {
+      "dt": 0.001,
+      "rel_euler_pct": 0.9264101154129409,
+      "rel_rk4_pct": 9.760684786451241e-08,
+      "abs_euler": 0.0016123099118519058,
+      "abs_rk4": 1.706527141820402e-10
+    },
+    {
+      "dt": 0.0005,
+      "rel_euler_pct": 0.4624942516297032,
+      "rel_rk4_pct": 6.081931884056167e-09,
+      "abs_euler": 0.000803028657817284,
+      "abs_rk4": 1.0584033649507774e-11
+    },
+    {
+      "dt": 0.0002,
+      "rel_euler_pct": 0.1848271058756112,
+      "rel_rk4_pct": 1.5505348958220742e-10,
+      "abs_euler": 0.00032046672492602735,
+      "abs_rk4": 2.69562150378988e-13
+    }
+  ]
+}

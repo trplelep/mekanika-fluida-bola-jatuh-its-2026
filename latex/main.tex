@@ -1,0 +1,552 @@
+% ==============================================================================
+% LAPORAN STUDI KASUS 2 — FISIKA TERAPAN (MEKANIKA FLUIDA - TOPIK 2B)
+% Versi Gabungan Lengkap: Rubrik 8 Kriteria (A-H) + Gaya Massa Tambahan (Added Mass)
+% + Validasi Silang MATLAB/Simulink (ode45) + 2 Jurnal Terverifikasi
+% Departemen Teknik Instrumentasi, Fakultas Vokasi ITS — 2026
+% ==============================================================================
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage[a4paper, top=3cm, bottom=3cm, left=3.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\usepackage{microtype}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+
+\usepackage{xcolor}
+\definecolor{primaryblue}{RGB}{13, 43, 78}
+\definecolor{accentblue}{RGB}{25, 118, 210}
+\definecolor{codebg}{RGB}{247, 248, 250}
+\definecolor{codegray}{RGB}{110, 110, 110}
+\definecolor{codegreen}{RGB}{34, 134, 58}
+\definecolor{codeblue}{RGB}{0, 92, 197}
+
+\usepackage{cite}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=primaryblue,
+    urlcolor=accentblue,
+    pdftitle={Laporan Tugas Besar Fisika Terapan - Mekanika Fluida (Topik 2B: Gerak Jatuh Bola)},
+    pdfauthor={Mukhamad Miftahur Rizqi Kurniawan, Achmad Farel}
+}
+
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{\color{primaryblue}Laporan Tugas Besar Fisika Terapan --- Mekanika Fluida (Topik 2B)}}
+\fancyhead[R]{\small\bfseries\color{primaryblue}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primaryblue!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\usepackage{titlesec}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{primaryblue}\centering}
+  {BAB\ \thechapter}{4pt}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-18pt}{18pt}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{primaryblue}}
+  {\thesection}{0.6em}{}
+
+\usepackage{listings}
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{red!70!black},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=6pt,
+    frame=single,
+    rulecolor=\color{black!20},
+    tabsize=4
+}
+
+\newcommand{\insertfig}[4][0.92]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{#2}{%
+            \includegraphics[width=#1\textwidth]{#2}%
+        }{%
+            \fbox{\parbox{0.85\textwidth}{\centering\vspace{1cm}\textbf{[Gambar belum ditemukan: \texttt{#2}]}\vspace{1cm}}}%
+        }
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+\begin{document}
+
+% --- HALAMAN SAMPUL RESMI ITS ---
+\begin{titlepage}
+    \centering
+    \vspace*{0.1cm}
+    {\large\bfseries\color{primaryblue} LAPORAN TUGAS BESAR FISIKA TERAPAN\par}
+    {\normalsize\bfseries\color{accentblue} STUDI KASUS TERBUKA DAN SIMULASI PYTHON --- MATERI 2: MEKANIKA FLUIDA (TOPIK 2B)\par}
+    \vspace{0.55cm}
+    {\color{primaryblue}\rule{\textwidth}{1.8pt}}\\[0.35cm]
+    {\LARGE\bfseries\color{primaryblue}
+        ANALISIS KOMPUTASI GERAK JATUH BOLA DALAM FLUIDA KENTAL:
+        PERBANDINGAN HUKUM STOKES, DRAG KUADRATIK, KORELASI WHITE,
+        GAYA MASSA TAMBAHAN, DAN VALIDASI MATLAB/SIMULINK
+    \par}
+    \vspace{0.25cm}
+    {\color{primaryblue}\rule{\textwidth}{1.8pt}}
+
+    \vspace{0.9cm}
+    \includegraphics[width=4.1cm]{figures/logo_its.png}
+    \vspace{0.85cm}
+
+    {\normalsize\textit{Disusun untuk Memenuhi Tugas Besar Mata Kuliah Fisika Terapan}\par}
+    {\normalsize Rubrik Penilaian Kriteria A--H (Studi Kasus dan Komputasi)\par}
+    \vspace{0.2cm}
+    {\normalsize\textbf{Dosen Pengampu:} Bapak Ahmad Radhy\par}
+
+    \vspace{0.85cm}
+    {\normalsize\bfseries Disusun Oleh:\par}
+    \vspace{0.3cm}
+    \begin{tabular}{@{}l@{\qquad}l@{}}
+        1. Mukhamad Miftahur Rizqi Kurniawan & NRP. 2042261003 \\[0.18cm]
+        2. Achmad Farel & NRP. 2042261136 \\
+    \end{tabular}
+
+    \vfill
+    {\large\bfseries\color{primaryblue} DEPARTEMEN TEKNIK INSTRUMENTASI\par}
+    {\large\bfseries\color{primaryblue} FAKULTAS VOKASI\par}
+    {\large\bfseries\color{primaryblue} INSTITUT TEKNOLOGI SEPULUH NOPEMBER\par}
+    {\normalsize\bfseries SURABAYA --- 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% --- KATA PENGANTAR ---
+\chapter*{Kata Pengantar}
+\addcontentsline{toc}{chapter}{Kata Pengantar}
+
+Puji syukur ke hadirat Tuhan Yang Maha Esa atas limpahan rahmat dan karunia-Nya sehingga laporan tugas besar mata kuliah Fisika Terapan yang berjudul \textit{``Analisis Komputasi Gerak Jatuh Bola dalam Fluida Kental: Perbandingan Hukum Stokes, Drag Kuadratik, Korelasi White, Gaya Massa Tambahan, dan Validasi MATLAB/Simulink''} dapat diselesaikan dengan baik dan tepat waktu.
+
+Laporan ini disusun untuk memenuhi tugas studi kasus terbuka dan simulasi komputasi dalam rangka memadukan konsep mekanika fluida kental lintas bilangan Reynolds, efek gaya massa tambahan (\textit{added mass}), metode integrasi numerik, verifikasi lintas perangkat lunak, serta perancangan rantai ukur viskometer bola jatuh. Tim penyusun mengucapkan terima kasih sebesar-besarnya kepada:
+\begin{enumerate}
+    \item \textbf{Bapak Ahmad Radhy}, selaku Dosen Pengampu Mata Kuliah Fisika Terapan, Departemen Teknik Instrumentasi, Fakultas Vokasi ITS, atas bimbingan, modul ajar, serta panduan rubrik penilaian yang terstruktur.
+    \item Rekan-rekan mahasiswa Departemen Teknik Instrumentasi ITS atas diskusi ilmiah yang membangun selama proses pemodelan dan verifikasi simulasi.
+\end{enumerate}
+
+Tim penyusun menyadari bahwa kajian ini masih terbuka untuk pengembangan lebih lanjut, khususnya pada pengujian laboratorium beserta koreksi efek dinding Ladenburg dan pengendalian temperatur presisi. Semoga laporan ini memberi manfaat nyata bagi penguatan kompetensi fisika komputasi dan instrumentasi.
+
+\vspace{0.9cm}
+\hfill
+\begin{minipage}{0.40\textwidth}
+    \centering
+    Surabaya, 2026\\[1.1cm]
+    \textbf{Tim Penyusun}
+\end{minipage}
+\clearpage
+
+% --- ABSTRAK ---
+\chapter*{Abstrak}
+\addcontentsline{toc}{chapter}{Abstrak}
+
+Kajian komputasi ini menganalisis gerak jatuh vertikal bola baja karbon ($\rho_b = 7850\text{ kg/m}^3$) dalam tiga fluida Newtonian standar pada $20^\circ\text{C}$---gliserin ($\eta = 1{,}412\text{ Pa}\cdot\text{s}$), oli mesin SAE~30 ($\eta = 0{,}290\text{ Pa}\cdot\text{s}$), dan air ($\eta = 1{,}002\times 10^{-3}\text{ Pa}\cdot\text{s}$)---dengan membandingkan Hukum Stokes, \textit{drag} kuadratik Newton ($C_d = 0{,}47$), korelasi empiris umum White $C_d(\text{Re})$, serta pengaruh gaya massa tambahan (\textit{added mass}, $C_{\text{am}} = 0{,}5$). Model disusun merujuk kerangka komputasi Modul Fisika Terapan ITS (alur komputasi \S1.9, pola studi kasus \S1.11, Lampiran C \& D.4, serta materi Mekanika Fluida) serta dua artikel jurnal korelasi hambatan bola (\textit{Powder Technology}), lengkap dengan diagram benda bebas bersumbu, uji satuan SI, dan domain bilangan Reynolds.
+
+Program Python~3 modular berbasis CLI (\texttt{simulasi\_fluida\_bola.py}) memverifikasi konvergensi RK4 $O(\Delta t^4)$ ($6{,}08\times 10^{-9}\%$ pada $\Delta t = 0{,}0005\text{ s}$) dibandingkan Euler ($0{,}4625\%$), divalidasi silang terhadap model MATLAB/Simulink \texttt{ode45} (deviasi maksimum $1{,}00\times 10^{-6}\text{ m/s}$ atau $5{,}36\times 10^{-4}\%$), dan lulus seluruh uji konsistensi fisis (residu gaya tunak $0{,}000\%$ di gliserin/oli, limit Stokes $1{,}000026$ pada $\text{Re}=10^{-4}$, serta invariansi $v_t$ terhadap \textit{added mass} $5\times 10^{-6}\%$). Penambahan suku \textit{added mass} ($C_{\text{am}}=0{,}5$) memperlambat fase transien awal ($0{,}078435 \to 0{,}074667\text{ m/s}$ atau $-4{,}80\%$ pada $t = 0{,}01\text{ s}$ di oli; $-5{,}38\%$ pada $t = 0{,}05\text{ s}$ di air) dan memperpanjang $t_{99\%}$ ($0{,}1380 \to 0{,}1460\text{ s}$) tanpa mengubah $v_t$. Eksperimen terkontrol variasi fluida dan jari-jari bola ($r = 1;\; 3;\; 5\text{ mm}$) menetapkan batas validitas Stokes ($\text{Re} < 1$) serta mendukung perancangan rantai ukur viskometer \textit{dual IR photogate} + RTD~Pt100.
+
+\textbf{Kata Kunci:} Mekanika Fluida, Viskometer Bola Jatuh, Hukum Stokes, Korelasi White, \textit{Added Mass}, RK4, MATLAB/Simulink, \textit{Photogate}.
+
+% --- ABSTRACT ---
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This computational study analyzes a carbon-steel sphere ($\rho_b = 7850\text{ kg/m}^3$) falling vertically through glycerin, SAE~30 oil, and water at $20^\circ\text{C}$, comparing Stokes' law, quadratic drag ($C_d = 0.47$), White's empirical correlation $C_d(\text{Re})$, and added-mass inertia ($C_{\text{am}} = 0.5$). Implemented in a modular CLI Python~3 solver (\texttt{simulasi\_fluida\_bola.py}) and cross-validated against a MATLAB/Simulink \texttt{ode45} block diagram (max deviation $1.00\times 10^{-6}\text{ m/s}$, $5.36\times 10^{-4}\%$), verification confirms $O(\Delta t^4)$ RK4 convergence ($6.08\times 10^{-9}\%$ at $\Delta t = 0.0005\text{ s}$), steady-state force balance ($0.000\%$ residual), asymptotic Stokes recovery ($1.000026$ at $\text{Re} = 10^{-4}$), and terminal-velocity invariance to added mass ($5\times 10^{-6}\%$). Including added mass slows early transient acceleration ($-4.80\%$ at $t = 0.01\text{ s}$ in SAE~30 oil; $-5.38\%$ at $t = 0.05\text{ s}$ in water) while leaving $v_t$ unchanged. Controlled sweeps across fluid viscosity and radius ($r = 1, 3, 5\text{ mm}$) establish Stokes validity boundaries and specify a dual IR photogate + RTD Pt100 viscometer chain.
+
+\textbf{Keywords:} Fluid Mechanics, Falling-Ball Viscometer, Stokes' Law, White Correlation, Added Mass, RK4, MATLAB/Simulink, Photogate.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+
+% ==============================================================================
+% BAB 1: RUMUSAN KASUS, PERTANYAAN TERUKUR, DAN SUMBER (KRITERIA A)
+% ==============================================================================
+\chapter{Rumusan Kasus, Pertanyaan Terukur, dan Sumber}
+
+\section{Latar Belakang dan Spesifikasi Kasus}
+Pengukuran viskositas dinamik ($\eta$) pada viskometer bola jatuh (\textit{falling-ball viscometer}) serta analisis pengendapan partikel industri bergantung pada ketepatan model koefisien hambat $C_d(\text{Re})$ lintas rezim bilangan Reynolds \cite{cheng2009, kalman2022, munson2013}. Penggunaan Hukum Stokes di luar domain aliran merayap ($\text{Re} < 1$) atau model kuadratik konstan pada rezim transisi menimbulkan bias sistematis besar pada kecepatan terminal $v_t$ dan jarak akselerasi transien \cite{kalman2022}.
+
+Mengacu pada kerangka komputasi dan studi kasus Modul Fisika Terapan Bapak Ahmad Radhy (alur \S1.9, pola studi kasus \S1.11, Lampiran C \& D.4, serta materi Mekanika Fluida) \cite{radhy2026} serta literatur mekanika fluida \cite{munson2013, white2011, white1991}, kasus spesifik yang dikaji adalah gerak jatuh vertikal bola baja karbon dari diam pada fluida tenang bersuhu $20^\circ\text{C}$ untuk tiga fluida (gliserin, oli SAE~30, air) dan tiga jari-jari bola ($r = 1{,}0;\; 3{,}0;\; 5{,}0\text{ mm}$), termasuk efek gaya massa tambahan (\textit{added mass}).
+
+\section{Pertanyaan Penelitian Terukur dan Tujuan}
+\begin{enumerate}
+    \item Berapa kecepatan terminal $v_t$, bilangan Reynolds $\text{Re}_{\text{term}}$, waktu relaksasi $t_{99\%}$, dan jarak akselerasi $y_{99\%}$ bola baja ($r = 3\text{ mm}$) pada gliserin, oli SAE~30, dan air terhadap batas $\text{Re} = 1$?
+    \item Bagaimana perbandingan model Stokes, \textit{drag} kuadratik ($C_d = 0{,}47$), korelasi White pada Python RK4, serta validasi silang MATLAB/Simulink (\texttt{ode45}) pada Oli SAE~30?
+    \item Seberapa besar pengaruh gaya massa tambahan (\textit{added mass}, $C_{\text{am}} = 0{,}5$) terhadap fase transien awal ($t = 0{,}01\text{ s}$, $t_{99\%}$) dan invariansi $v_t$ dibandingkan model massa murni?
+    \item Bagaimana variasi jari-jari bola ($r = 1;\; 3;\; 5\text{ mm}$) menggeser rezim $\text{Re}$ di Oli SAE~30, serta bagaimana rancangan rantai pengukuran viskometer (\textit{dual IR photogate} + RTD~Pt100) beserta resolusi, bias, dan batas penerapannya?
+\end{enumerate}
+
+\section{Keterlacakan Asal Parameter dan Sumber Acuan}
+Tabel~\ref{tab:asal_param_fluida} melacak asal setiap parameter fisis dan numerik dari modul, buku teks standar, dan dua artikel jurnal \textit{peer-reviewed}.
+
+\begin{table}[H]
+    \centering
+    \caption{Keterlacakan asal parameter fisis dan numerik simulasi gerak jatuh bola dalam fluida kental.}
+    \label{tab:asal_param_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{Simbol} & \textbf{Nilai dan Satuan SI} & \textbf{Asal / Sumber Parameter} \\
+        \midrule
+        Percepatan gravitasi & $g$ & $9{,}81\text{ m/s}^2$ & Gravitasi standar \cite{radhy2026, munson2013} \\
+        Jari-jari bola baja (3 nilai) & $r$ & $1{,}0;\; 3{,}0\text{ (ref.)};\; 5{,}0\text{ mm}$ & Bola \textit{bearing} baja standar viskometer \cite{kalman2022} \\
+        Massa jenis baja karbon & $\rho_b$ & $7850\text{ kg/m}^3$ & Properti baja karbon standar \cite{munson2013} \\
+        Gliserin ($20^\circ\text{C}$) & $\rho_f, \eta$ & $1260\text{ kg/m}^3;\; 1{,}412\text{ Pa}\cdot\text{s}$ & Tabel sifat fluida ($20^\circ\text{C}$) \cite{munson2013, white2011} \\
+        Oli mesin SAE~30 ($20^\circ\text{C}$) & $\rho_f, \eta$ & $890\text{ kg/m}^3;\; 0{,}290\text{ Pa}\cdot\text{s}$ & Tabel sifat fluida ($20^\circ\text{C}$) \cite{munson2013, white2011} \\
+        Air murni ($20^\circ\text{C}$) & $\rho_f, \eta$ & $998\text{ kg/m}^3;\; 1{,}002\times 10^{-3}\text{ Pa}\cdot\text{s}$ & Tabel sifat fluida ($20^\circ\text{C}$) \cite{munson2013, white2011} \\
+        Koefisien \textit{drag} Newton & $C_d$ & $0{,}47$ (tak berdimensi) & Rezim Newton bola halus \cite{cheng2009, white2011} \\
+        Korelasi umum White & $C_d(\text{Re})$ & $24/\text{Re} + 6/(1+\sqrt{\text{Re}}) + 0{,}4$ & Formulasi lintas rezim \cite{cheng2009, white1991} \\
+        Koefisien \textit{added mass} bola & $C_{\text{am}}$ & $0$ (murni) dan $0{,}5$ (\textit{added mass}) & Massa tambahan benda sferis \cite{kalman2022, white2011} \\
+        Langkah waktu utama RK4 & $\Delta t$ & $0{,}0005\text{ s}$ ($t_{\max} = 0{,}50\text{ s}$) & Kriteria kestabilan ($\Delta t \ll \tau_{\text{glis}}$) \cite{chapra2015} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% BAB 2: MODEL FISIKA, PENURUNAN, DAN ANALISIS SATUAN (KRITERIA B)
+% ==============================================================================
+\chapter{Model Fisika, Penurunan, dan Analisis Satuan}
+
+\section{Diagram Benda Bebas, Sumbu Koordinat, dan Asumsi}
+Sesuai Gambar~\ref{fig:skema_fluida}a, dipilih sumbu vertikal $+y$ mengarah ke bawah dengan titik asal $y = 0$ tepat di permukaan fluida sehingga $v = dy/dt \ge 0$ bertanda positif. Gaya berat $F_g = mg$ mengarah $+y$, sedangkan gaya apung $F_b$ dan gaya hambat $F_d(v)$ mengarah $-y$. Asumsi model: bola pejal halus jatuh 1D dari diam, fluida inkompresibel Newtonian isotermal $20^\circ\text{C}$, tabung lebar ($d/D_{\text{tabung}} \ll 1$), serta evaluasi komparatif tanpa dan dengan gaya massa tambahan ($C_{\text{am}} = 0$ vs $0{,}5$).
+
+\insertfig[0.98]{figures/skema_fluida_id.png}{Diagram benda bebas bersumbu vertikal eksplisit ($y = 0$ di permukaan, $+y$ dan $+v$ ke bawah) serta alur kerja komputasi-verifikasi gabungan.}{fig:skema_fluida}
+
+\section{Penurunan Persamaan Gerak, Gaya Massa Tambahan, dan Model Drag}
+Untuk bola berjari-jari $r$ ($V = \frac{4}{3}\pi r^3$, $A = \pi r^2$, $m = \rho_b V$), ketika bola berakselerasi ia turut mempercepat sebagian massa fluida di sekelilingnya sebesar $C_{\text{am}}\rho_f V$ ($C_{\text{am}} = \frac{1}{2}$ untuk bola) \cite{kalman2022, white2011}:
+\begin{equation}
+    \left(m + C_{\text{am}}\rho_f V\right)\frac{dv}{dt} = \left(\rho_b - \rho_f\right)Vg - F_d(v), \qquad \text{Re} = \frac{2\rho_f r v}{\eta}
+    \label{eq:newton_fluida}
+\end{equation}
+dengan $C_{\text{am}} = 0$ untuk model massa murni dan $C_{\text{am}} = 0{,}5$ untuk model dengan gaya massa tambahan. Perhatikan bahwa saat kondisi tunak tercapai ($dv/dt = 0$), suku $C_{\text{am}}\rho_f V$ hilang sehingga kecepatan terminal $v_t$ bersifat invarian terhadap \textit{added mass}. Tiga formulasi gaya hambat $F_d(v)$ yang dibandingkan:
+\begin{enumerate}
+    \item \textbf{Hukum Stokes ($\text{Re} \ll 1$):} $F_d = 6\pi\eta r v$, dengan $\tau = (m + C_{\text{am}}\rho_f V)/(6\pi\eta r)$:
+    \begin{equation}
+        v_{\text{Stokes}}(t) = v_{t,\text{S}}\left(1 - e^{-t/\tau}\right), \qquad v_{t,\text{S}} = \frac{2r^2(\rho_b - \rho_f)g}{9\eta}
+        \label{eq:sol_stokes}
+    \end{equation}
+    \item \textbf{Model Drag Kuadratik Newton ($C_d = 0{,}47$):} $F_d = \frac{1}{2}\rho_f C_d A v^2$, $g_{\text{eff}} = (1 - \rho_f/\rho_b)g$:
+    \begin{equation}
+        v_{\text{kuad}}(t) = v_{t,q}\tanh\!\left(\frac{g_{\text{eff}}}{v_{t,q}}t\right), \qquad v_{t,q} = \sqrt{\frac{8r(\rho_b - \rho_f)g}{3\rho_f C_d}}
+        \label{eq:sol_kuad}
+    \end{equation}
+    \item \textbf{Korelasi Empiris Umum White ($0 < \text{Re} < 2\times 10^5$)} \cite{cheng2009, white1991}:
+    \begin{equation}
+        C_d(\text{Re}) = \frac{24}{\text{Re}} + \frac{6}{1 + \sqrt{\text{Re}}} + 0{,}4 \implies F_{d,\text{White}}(v) = 6\pi\eta r v + \frac{3\rho_f A v^2}{1 + \sqrt{\text{Re}}} + 0{,}2\rho_f A v^2
+        \label{eq:white}
+    \end{equation}
+    Bentuk ekspansi aljabar pada ruas kanan Persamaan~\eqref{eq:white} menghilangkan singularitas $0/0$ saat $v = 0$ sekaligus memperlihatkan secara langsung bahwa pada limit $\text{Re} \to 0$, gaya hambat White tereduksi eksak menjadi $6\pi\eta r v$ (Hukum Stokes).
+\end{enumerate}
+
+\section{Uji Konsistensi Satuan SI dan Domain Keberlakuan}
+Konsistensi dimensi setiap suku termasuk suku inersia efektif $(m + C_{\text{am}}\rho_f V)\frac{dv}{dt}$ serta batas keberlakuan model dirangkum pada Tabel~\ref{tab:satuan_fluida}.
+
+\begin{table}[H]
+    \centering
+    \caption{Uji konsistensi dimensi/satuan SI dan domain keberlakuan model gaya hambat bola jatuh.}
+    \label{tab:satuan_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Suku / Besaran} & \textbf{Satuan SI} & \textbf{Reduksi Dimensi Dasar} & \textbf{Domain Keberlakuan} \\
+        \midrule
+        Inersia efektif ($(m+C_{\text{am}}\rho_f V)\frac{dv}{dt}$) & $(\text{kg})(\text{m/s}^2)$ & $\text{kg}\cdot\text{m}\cdot\text{s}^{-2}$ ($\text{N}$) & Gerak 1D vertikal, $C_{\text{am}} = 0$ atau $0{,}5$ \\
+        Berat efektif ($(\rho_b-\rho_f)Vg$) & $(\text{kg/m}^3)(\text{m}^3)(\text{m/s}^2)$ & $\text{kg}\cdot\text{m}\cdot\text{s}^{-2}$ ($\text{N}$) & $\rho_b > \rho_f$ (bola tenggelam) \\
+        Hukum Stokes ($6\pi\eta r v$) & $(\text{kg/m}\cdot\text{s})(\text{m})(\text{m/s})$ & $\text{kg}\cdot\text{m}\cdot\text{s}^{-2}$ ($\text{N}$) & Aliran merayap $\text{Re} < 1$ \\
+        Drag kuadratik ($\frac{1}{2}\rho_f C_d A v^2$) & $(\text{kg/m}^3)(\text{m}^2)(\text{m}^2/\text{s}^2)$ & $\text{kg}\cdot\text{m}\cdot\text{s}^{-2}$ ($\text{N}$) & Rezim Newton $10^3 \le \text{Re} < 2\times 10^5$ \\
+        Bilangan Reynolds ($\frac{2\rho_f r v}{\eta}$) & $\frac{(\text{kg/m}^3)(\text{m})(\text{m/s})}{\text{kg/m}\cdot\text{s}}$ & $1$ (tak berdimensi) & Korelasi White valid $0 < \text{Re} < 2\times 10^5$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% BAB 3: IMPLEMENTASI PYTHON, SIMULINK, VERIFIKASI, DAN BATAS VALIDASI (C & D)
+% ==============================================================================
+\chapter{Implementasi Python, Validasi Simulink, dan Batas Validasi}
+
+\section{Arsitektur Python Modular dan Validasi Silang MATLAB/Simulink}
+Program \texttt{simulasi\_fluida\_bola.py} ditulis dalam Python~3 standar dengan fungsi modular: \texttt{sphere\_props}, \texttt{reynolds\_number}, \texttt{drag\_force}, \texttt{dv\_dt} (mendukung parameter \texttt{cam}), \texttt{simulate\_sphere}, \texttt{run\_consistency\_checks}, dan CLI \texttt{argparse} (\texttt{--radius-mm}, \texttt{--rho-bola}, \texttt{--cam}, \texttt{--dt}) sesuai \texttt{README.md}.
+
+Validasi silang lintas-lingkungan dilaksanakan pada Oli SAE~30 menggunakan MATLAB/Simulink melalui skrip \texttt{buat\_simulink\_fluida.m} (\texttt{model\_fluida\_oli\_white.slx}) yang menguraikan suku Stokes, transisi, dan Newton pada Persamaan~\eqref{eq:white} ke dalam blok standar dengan \textit{solver} \texttt{ode45} ($\text{RelTol}=10^{-9}$, $\text{AbsTol}=10^{-11}$, Gambar~\ref{fig:simulink_fluida}). Seluruh grafik diplot melalui Gnuplot~6.0 (\texttt{plot\_fluida\_rubrik.gp}) \cite{janert2016}.
+
+\insertfig[0.95]{figures/simulink_fluida.png}{Diagram blok validasi silang gerak jatuh bola baja pada Oli SAE~30 (korelasi White bebas singularitas $0/0$) di MATLAB/Simulink (\texttt{model\_fluida\_oli\_white.slx}, \texttt{ode45}).}{fig:simulink_fluida}
+
+\section{Verifikasi Analitik, Konvergensi Galat, dan Uji Konsistensi}
+Verifikasi numerik membandingkan Metode Euler ($O(\Delta t)$) dan RK4 ($O(\Delta t^4)$) terhadap solusi analitik Hukum Stokes pada Oli SAE~30 ($t \in [0, 0{,}25]\text{ s}$) \cite{chapra2015, giordano2006}:
+\begin{align}
+    v_{n+1} &= v_n + \frac{\Delta t}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right) \label{eq:rk4_fluida} \\
+    \varepsilon_{\text{rel}}(\%) &= \max_n \left|\frac{v_{\text{num}}(t_n) - v_{\text{analitik}}(t_n)}{v_{\text{analitik}}(t_n)}\right| \times 100\% \label{eq:galat_fluida}
+\end{align}
+Hasil uji konvergensi disajikan pada Gambar~\ref{fig:fluida_error} dan Tabel~\ref{tab:error_fluida}, sedangkan validasi silang Simulink \texttt{ode45} serta empat uji konsistensi fisis otomatis dirangkum pada Tabel~\ref{tab:konsistensi_fluida}.
+
+\insertfig[0.88]{figures/fig8_fluida_error.png}{Verifikasi konvergensi galat relatif maksimum metode Euler ($O(\Delta t)$) vs RK4 ($O(\Delta t^4)$) terhadap solusi analitik Stokes pada Oli SAE~30.}{fig:fluida_error}
+
+\begin{table}[H]
+    \centering
+    \caption{Verifikasi galat maksimum metode Euler vs RK4 terhadap solusi analitik Stokes (Oli SAE~30).}
+    \label{tab:error_fluida}
+    \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        $\Delta t$ ($\text{s}$) & Euler $\varepsilon_{\text{rel}}$ (\%) & Euler $\varepsilon_{\text{abs}}$ ($\text{m/s}$) & RK4 $\varepsilon_{\text{rel}}$ (\%) & RK4 $\varepsilon_{\text{abs}}$ ($\text{m/s}$) \\
+        \midrule
+        $0{,}0200$ & $19{,}6061$ & $3{,}769 \times 10^{-2}$ & $1{,}748 \times 10^{-2}$ & $3{,}643 \times 10^{-5}$ \\
+        $0{,}0100$ & $9{,}5198$ & $1{,}737 \times 10^{-2}$ & $1{,}031 \times 10^{-3}$ & $1{,}955 \times 10^{-6}$ \\
+        $0{,}0050$ & $4{,}6889$ & $8{,}318 \times 10^{-3}$ & $6{,}251 \times 10^{-5}$ & $1{,}134 \times 10^{-7}$ \\
+        $0{,}0025$ & $2{,}3267$ & $4{,}078 \times 10^{-3}$ & $3{,}848 \times 10^{-6}$ & $6{,}821 \times 10^{-9}$ \\
+        $0{,}0010$ & $0{,}9264$ & $1{,}612 \times 10^{-3}$ & $9{,}761 \times 10^{-8}$ & $1{,}707 \times 10^{-10}$ \\
+        $0{,}0005$ & $0{,}4625$ & $8{,}030 \times 10^{-4}$ & $6{,}082 \times 10^{-9}$ & $1{,}058 \times 10^{-11}$ \\
+        $0{,}0002$ & $0{,}1848$ & $3{,}205 \times 10^{-4}$ & $1{,}551 \times 10^{-10}$ & $2{,}696 \times 10^{-13}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil validasi silang MATLAB/Simulink dan uji konsistensi fisis otomatis pada model White RK4 ($\Delta t = 0{,}0005\text{ s}$).}
+    \label{tab:konsistensi_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Jenis Verifikasi / Uji Konsistensi} & \textbf{Hasil Numerik} & \textbf{Acuan Fisik / Batas} & \textbf{Status} \\
+        \midrule
+        Python RK4 vs MATLAB/Simulink (\texttt{ode45}, Oli) & Deviasi maks $1{,}00\times 10^{-6}\text{ m/s}$ ($5{,}36\times 10^{-4}\%$) & $< 0{,}01\%$ (berimpit) & Lulus \\
+        Residu gaya tunak $|F_g-F_b-F_d|/(F_g-F_b)$ (Glis., Oli) & $0{,}00000\%,\; 0{,}00000\%$ & $\to 0\%$ (setimbang) & Lulus \\
+        Residu gaya tunak pada Air ($t = 0{,}50\text{ s}$) & $0{,}16022\%$ & $< 0{,}5\%$ ($99{,}9\%\,v_t$) & Lulus \\
+        Limit asimtotik $F_{d,\text{White}}/F_{d,\text{Stokes}}$ ($\text{Re}=10^{-4}$) & $1{,}000026$ & $1{,}000000$ & Lulus \\
+        Invariansi $v_t$ terhadap \textit{added mass} ($C_{\text{am}}=0{,}5$ vs $0$) & Deviasi $5\times 10^{-6}\%$ & $< 0{,}01\%$ (invarian) & Lulus \\
+        Monotonisitas profil $v(t)$ dari diam & Naik monoton & $dv/dt \ge 0$ & Lulus \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Batas Validasi dan Klaim Validasi yang Tepat}
+Verifikasi konvergensi, uji konsistensi, serta validasi silang MATLAB/Simulink \texttt{ode45} memastikan tidak terdapat galat pemrograman pada integrasi ODE non-linear. Klaim validasi eksperimental dibatasi pada tabung berdiameter lebar ($d/D_{\text{tabung}} \ll 1$) dan fluida isotermal $20^\circ\text{C}$, karena model belum memuat koreksi dinding Ladenburg, gaya sejarah Basset, maupun ketidakpastian kurva empiris $C_d(\text{Re})$ ($\pm 5\text{--}10\%$ di zona transisi \cite{cheng2009, kalman2022}).
+
+% ==============================================================================
+% BAB 4: EKSPERIMEN NUMERIK TERKONTROL DAN ANALISIS (KRITERIA E)
+% ==============================================================================
+\chapter{Eksperimen Numerik Terkontrol dan Analisis}
+
+\section{Eksperimen Parameter 1: Variasi Jenis/Viskositas Fluida ($\eta$)}
+Dengan menjaga bola baja tetap ($r = 3{,}0\text{ mm}$, $\rho_b = 7850\text{ kg/m}^3$), dilakukan variasi terkontrol pada 3 fluida berbeda viskositas tiga orde magnitudo (Gambar~\ref{fig:fluida_vt} dan Tabel~\ref{tab:hasil_fluida}). Di gliserin ($\text{Re} = 0{,}456$), bola tunak dalam $0{,}046\text{ s}$ pada kedalaman hanya $0{,}31\text{ cm}$; sedangkan di air ($\text{Re} = 6338{,}36$), bola membutuhkan $0{,}334\text{ s}$ dan jarak masuk $26{,}22\text{ cm}$.
+
+\insertfig[0.92]{figures/fig5_fluida_v_t.png}{Eksperimen Parameter 1: evolusi kecepatan jatuh $v(t)$ bola baja ($r = 3\text{ mm}$) pada air, oli SAE~30, dan gliserin (Model White RK4).}{fig:fluida_vt}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Eksperimen Parameter 1: variasi terkontrol jenis fluida pada $r = 3{,}0\text{ mm}$ ($T = 20^\circ\text{C}$, seluruh $v_t$ dalam $\text{m/s}$).}
+    \label{tab:hasil_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccccc@{}}
+        \toprule
+        \textbf{Fluida} & $v_{t,\text{S}}$ & $v_{t,q}$ & $v_{t,\text{W}}$ & $\text{Re}_{\text{term}}$ & $t_{99\%}$ ($\text{s}$) & $y_{99\%}$ ($\text{cm}$) & \textbf{Dev. Stokes} & \textbf{Dev. Kuad.} \\
+        \midrule
+        Gliserin & $0{,}0916$ & $0{,}9345$ & $0{,}0851$ & $0{,}456$ & $0{,}0460$ & $0{,}31$ & $7{,}56\%$ & $997{,}74\%$ \\
+        Oli SAE~30 & $0{,}4709$ & $1{,}1427$ & $0{,}3105$ & $5{,}717$ & $0{,}1380$ & $3{,}31$ & $51{,}67\%$ & $268{,}08\%$ \\
+        Air & $134{,}1679$ & $1{,}0707$ & $1{,}0606$ & $6338{,}36$ & $0{,}3340$ & $26{,}22$ & $12.549{,}86\%$ & $0{,}95\%$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Perbandingan Model Drag, Pengaruh \textit{Added Mass}, dan Validasi Simulink}
+Gambar~\ref{fig:fluida_oli} menampilkan lima kurva terpadu pada Oli SAE~30 ($\text{Re} = 5{,}72$). Hasil MATLAB/Simulink (\texttt{ode45}) berimpit sempurna dengan Python RK4 ($v(0{,}30\text{ s}) = 0{,}310444\text{ m/s}$, deviasi maks $5{,}36\times 10^{-4}\%$). Kedua model ideal gagal serentak di rezim transisi: Hukum Stokes meleset $+51{,}67\%$ ($0{,}4709\text{ m/s}$) dan drag kuadratik meleset $+268{,}08\%$ ($1{,}1427\text{ m/s}$) karena $C_d$ aktual $\approx 6{,}36$.
+
+Sementara itu, penambahan suku gaya massa tambahan (\textit{added mass}, $C_{\text{am}} = 0{,}5$) meningkatkan inersia efektif bola sebesar $+\frac{1}{2}\rho_f/\rho_b$ ($+5{,}67\%$ di oli; $+6{,}36\%$ di air), sehingga memperlambat fase transien awal secara terukur: pada Oli SAE~30 ($t = 0{,}01\text{ s}$), kecepatan bergeser dari $0{,}078435$ menjadi $0{,}074667\text{ m/s}$ ($-4{,}80\%$) dan $t_{99\%}$ memanjang dari $0{,}1380$ ke $0{,}1460\text{ s}$; pada air ($t = 0{,}05\text{ s}$), kecepatan berkurang dari $0{,}403069$ menjadi $0{,}381366\text{ m/s}$ ($-5{,}38\%$), sementara kecepatan terminal $v_t$ tetap sama persis \cite{kalman2022}.
+
+\insertfig[0.92]{figures/fig6_fluida_model_oli.png}{Perbandingan Drag Kuadratik, Hukum Stokes, Model White Python RK4, pengaruh \textit{added mass} ($C_{\text{am}}=0{,}5$), dan titik validasi MATLAB/Simulink (\texttt{ode45}) pada Oli SAE~30.}{fig:fluida_oli}
+
+\section{Eksperimen Parameter 2: Variasi Jari-jari Bola ($r$) pada Oli SAE~30}
+Variasi terkontrol kedua menguji jari-jari $r \in \{1{,}0;\; 3{,}0;\; 5{,}0\}\text{ mm}$ pada Oli SAE~30 (Gambar~\ref{fig:fluida_r} dan Tabel~\ref{tab:hasil_r}). Karena pada rezim Stokes $v_t \propto r^2$ sehingga $\text{Re} \propto r^3$, mengecilkan bola dari $3{,}0\text{ mm}$ menjadi $1{,}0\text{ mm}$ menekan $\text{Re}$ sebesar $19\times$ ($5{,}717 \to 0{,}305$) dan memangkas galat Hukum Stokes dari $51{,}67\%$ menjadi $5{,}42\%$. Sebaliknya, $r = 5{,}0\text{ mm}$ mendorong $\text{Re} = 18{,}43$ dengan deviasi $117{,}79\%$.
+
+\insertfig[0.92]{figures/fig9_fluida_variasi_r.png}{Eksperimen Parameter 2: pengaruh variasi terkontrol jari-jari bola baja ($r = 1{,}0;\; 3{,}0;\; 5{,}0\text{ mm}$) terhadap $v(t)$ dan deviasi Hukum Stokes pada Oli SAE~30.}{fig:fluida_r}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Eksperimen Parameter 2: variasi terkontrol jari-jari bola $r$ pada Oli SAE~30 ($\rho_f = 890$, $\eta = 0{,}290$).}
+    \label{tab:hasil_r}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}cccccccc@{}}
+        \toprule
+        $r$ ($\text{mm}$) & $m$ ($\text{g}$) & $v_{t,\text{S}}$ ($\text{m/s}$) & $v_{t,\text{W}}$ ($\text{m/s}$) & $\text{Re}_{\text{term}}$ & $t_{99\%}$ ($\text{s}$) & \textbf{Dev. Stokes} & \textbf{Rezim Aliran} \\
+        \midrule
+        $1{,}0$ & $0{,}0329$ & $0{,}0523$ & $0{,}0496$ & $0{,}305$ & $0{,}0255$ & $5{,}42\%$ & Laminar / Stokes ($\text{Re} < 1$) \\
+        $3{,}0$ & $0{,}8878$ & $0{,}4709$ & $0{,}3105$ & $5{,}717$ & $0{,}1380$ & $51{,}67\%$ & Transisi Sedang \\
+        $5{,}0$ & $4{,}1103$ & $1{,}3080$ & $0{,}6006$ & $18{,}432$ & $0{,}2450$ & $117{,}79\%$ & Transisi Tinggi \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Peta Bilangan Reynolds dan Sampel Data Python}
+Gambar~\ref{fig:fluida_re} memetakan $\text{Re}(t)$ terhadap batas validitas Hukum Stokes ($\text{Re} = 1$), sedangkan Tabel~\ref{tab:sampel_fluida} menampilkan sampel deret waktu mentah Python.
+
+\insertfig[0.92]{figures/fig7_fluida_reynolds.png}{Evolusi bilangan Reynolds $\text{Re}(t)$ dalam skala semi-logaritmik terhadap garis batas validitas Hukum Stokes ($\text{Re} = 1$).}{fig:fluida_re}
+
+\begin{table}[H]
+    \centering
+    \caption{Sampel data deret waktu keluaran Python (Model Umum White RK4, $r = 3\text{ mm}$) pada tiga fluida.}
+    \label{tab:sampel_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}ccccccc@{}}
+        \toprule
+        $t$ ($\text{s}$) & $v_{\text{Glis}}$ ($\text{m/s}$) & $v_{\text{Oli}}$ ($\text{m/s}$) & $v_{\text{Air}}$ ($\text{m/s}$) & $\text{Re}_{\text{Glis}}$ & $\text{Re}_{\text{Oli}}$ & $\text{Re}_{\text{Air}}$ \\
+        \midrule
+        $0{,}00$ & $0{,}0000$ & $0{,}0000$ & $0{,}0000$ & $0{,}000$ & $0{,}00$ & $0{,}0$ \\
+        $0{,}01$ & $0{,}0535$ & $0{,}0784$ & $0{,}0853$ & $0{,}286$ & $1{,}44$ & $509{,}9$ \\
+        $0{,}03$ & $0{,}0810$ & $0{,}1866$ & $0{,}2507$ & $0{,}434$ & $3{,}44$ & $1498{,}5$ \\
+        $0{,}05$ & $0{,}0846$ & $0{,}2465$ & $0{,}4031$ & $0{,}453$ & $4{,}54$ & $2408{,}8$ \\
+        $0{,}10$ & $0{,}0851$ & $0{,}2989$ & $0{,}7007$ & $0{,}456$ & $5{,}50$ & $4187{,}4$ \\
+        $0{,}20$ & $0{,}0851$ & $0{,}3101$ & $0{,}9735$ & $0{,}456$ & $5{,}71$ & $5817{,}8$ \\
+        $0{,}30$ & $0{,}0851$ & $0{,}3104$ & $1{,}0422$ & $0{,}456$ & $5{,}72$ & $6228{,}0$ \\
+        $0{,}50$ & $0{,}0851$ & $0{,}3105$ & $1{,}0606$ & $0{,}456$ & $5{,}72$ & $6338{,}4$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Rekomendasi Teknis Terukur}
+\begin{enumerate}
+    \item \textbf{Pemilihan Ukuran Bola Viskometer:} Untuk mengukur viskositas Oli SAE~30 memakai Hukum Stokes murni dengan galat $< 6\%$, wajib memilih bola baja $r \le 1{,}0\text{ mm}$ ($\text{Re} = 0{,}305 < 1$), atau korelasi White/Cheng/Kalman \cite{cheng2009, kalman2022} jika memakai $r = 3{,}0\text{ mm}$.
+    \item \textbf{Jarak Pasang Sensor (\textit{Entrance Length}) \& Margin \textit{Added Mass}:} Sensor pertama wajib ditempatkan minimal $5\text{ cm}$ di bawah permukaan oli ($y_{99\%} = 3{,}31\text{ cm}$, memanjang $\sim 6\%$ saat \textit{added mass} diperhitungkan) atau minimal $30\text{ cm}$ di bawah permukaan air ($y_{99\%} = 26{,}22\text{ cm}$) agar pengukuran tidak terkontaminasi fase akselerasi transien.
+\end{enumerate}
+
+% ==============================================================================
+% BAB 5: KAITAN INSTRUMENTASI DAN RANTAI PENGUKURAN (KRITERIA F)
+% ==============================================================================
+\chapter{Kaitan Instrumentasi dan Rantai Pengukuran}
+
+\section{Pemilihan Sensor dan Diagram Blok Rantai Pengukuran}
+Pada viskometer bola jatuh otomatis, kecepatan terminal $v_t = L/\Delta t$ [$\text{m/s}$] diukur melalui \textbf{sepasang sensor optik \textit{IR Photogate}} berjarak tetap $L = 0{,}20\text{ m}$ dipadukan dengan \textbf{sensor temperatur RTD Pt100} untuk kompensasi viskositas. Diagram blok rantai ukur beserta satuan disajikan pada Gambar~\ref{fig:rantai_fluida}.
+
+\insertfig[0.98]{figures/rantai_ukur_fluida_id.png}{Diagram blok rantai pengukuran instrumentasi viskometer bola jatuh menggunakan \textit{dual IR photogate} dan RTD~Pt100.}{fig:rantai_fluida}
+
+\section{Resolusi, Sumber Bias, dan Batas Penerapan Realistis}
+Spesifikasi rantai ukur, sumber bias utama (jarak akselerasi belum terlampaui, efek dinding tabung, \textit{parallax} optik, dan \textit{drift} suhu), serta batas penerapan praktis dirangkum pada Tabel~\ref{tab:instr_fluida}.
+
+\begin{table}[H]
+    \centering
+    \caption{Spesifikasi rantai pengukuran, resolusi, sumber bias, dan batas penerapan viskometer bola jatuh.}
+    \label{tab:instr_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Aspek Instrumentasi} & \textbf{Spesifikasi / Nilai} & \textbf{Dampak dan Mitigasi Realistis} \\
+        \midrule
+        Sensor utama & $2\times$ \textit{IR Photogate} ($L = 0{,}20\text{ m}$) + RTD Pt100 & Mengukur waktu tempuh $\Delta t$ [$\text{s}$] dan suhu $T$ [$^\circ\text{C}$] simultan. \\
+        Resolusi & Timer $10\;\mu\text{s}$; jarak $L \pm 0{,}2\text{ mm}$; suhu $\pm 0{,}05^\circ\text{C}$ & Galat $v_t$ dari timer $< 0{,}01\%$, didominasi toleransi jarak $L$ ($\pm 0{,}1\%$). \\
+        Bias efek dinding & Hambatan dinding jika $d/D_{\text{tabung}} \ge 0{,}1$ & Gunakan tabung $D_{\text{tabung}} \ge 60\text{ mm}$ ($r = 3\text{ mm}$) + koreksi Ladenburg \cite{kalman2022}. \\
+        Bias temperatur & \textit{Drift} viskositas gliserin/oli $\approx 6\text{--}8\%/^\circ\text{C}$ & Wajib penangas isotermal ($\pm 0{,}1^\circ\text{C}$) agar bias $\eta < 0{,}8\%$. \\
+        Batas penerapan & Fluida transparan; bebas \textit{parallax}; $y_{\text{sensor 1}} > y_{99\%}$ & Untuk oli buram/keruh, ganti \textit{IR photogate} dengan sensor induktif/Hall. \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% BAB 6: PENUTUP DAN DOKUMENTASI KONTRIBUSI INDIVIDU (KRITERIA G & H)
+% ==============================================================================
+\chapter{Penutup dan Dokumentasi Kontribusi Individu}
+
+\section{Kesimpulan Terukur}
+\begin{enumerate}
+    \item Pada $r = 3{,}0\text{ mm}$, kecepatan terminal White dan jarak masuk $y_{99\%}$ naik tajam seiring penurunan viskositas: gliserin ($0{,}0851\text{ m/s}$; $0{,}31\text{ cm}$), oli SAE~30 ($0{,}3105\text{ m/s}$; $3{,}31\text{ cm}$), dan air ($1{,}0606\text{ m/s}$; $26{,}22\text{ cm}$).
+    \item Validasi silang MATLAB/Simulink (\texttt{ode45}) berimpit dengan Python RK4 pada Oli SAE~30 ($v(0{,}30\text{ s}) = 0{,}310444\text{ m/s}$, deviasi maks $1{,}00\times 10^{-6}\text{ m/s}$), dengan konvergensi RK4 $O(\Delta t^4)$ ($6{,}08\times 10^{-9}\%$) dan seluruh uji konsistensi lulus.
+    \item Gaya massa tambahan ($C_{\text{am}} = 0{,}5$) memperlambat fase transien awal ($-4{,}80\%$ pada $t = 0{,}01\text{ s}$ di oli; $-5{,}38\%$ pada $t = 0{,}05\text{ s}$ di air) tanpa mengubah $v_t$ (invarian $5\times 10^{-6}\%$), sedangkan pengecilan bola dari $5{,}0$ ke $1{,}0\text{ mm}$ menekan $\text{Re}$ ($18{,}43 \to 0{,}305$) dan deviasi Stokes ($117{,}79\% \to 5{,}42\%$).
+    \item Rantai ukur \textit{dual IR photogate} + RTD~Pt100 siap diterapkan untuk kalibrasi viskometer dengan syarat $y_{\text{sensor 1}} > y_{99\%}$, $d/D_{\text{tabung}} < 0{,}1$, dan kontrol suhu $\pm 0{,}1^\circ\text{C}$.
+\end{enumerate}
+
+\section{Dokumentasi Kontribusi Anggota dan Panduan Demo}
+Pembagian peran dan bukti kontribusi masing-masing anggota (Kriteria H) disajikan pada Tabel~\ref{tab:kontribusi_fluida}.
+
+\begin{table}[H]
+    \centering
+    \caption{Matriks kontribusi anggota kelompok pada Studi Kasus 2 (Topik 2B: Gerak Jatuh Bola).}
+    \label{tab:kontribusi_fluida}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Anggota (NRP)} & \textbf{Tanggung Jawab Utama} & \textbf{Bukti Ketercapaian} \\
+        \midrule
+        Mukhamad Miftahur Rizqi Kurniawan & Rumusan kasus, 2 jurnal (\textit{Powder Tech.}), model \textit{added mass}, & BAB I--II, Tabel~\ref{tab:asal_param_fluida}--\ref{tab:satuan_fluida}, BAB V, \\
+        (\texttt{2042261003}) & satuan SI, validasi Simulink, dan desain viskometer \textit{photogate} & \texttt{buat\_simulink\_fluida.m}, Gambar~\ref{fig:skema_fluida}, \ref{fig:simulink_fluida}, \ref{fig:rantai_fluida} \\
+        Achmad Farel & Implementasi Python CLI Euler/RK4 + \textit{added mass}, uji konsistensi, & \texttt{simulasi\_fluida\_bola.py}, \texttt{README.md}, \\
+        (\texttt{2042261136}) & eksperimen 2 parameter ($\eta, r$), Gnuplot, dan analisis & BAB III--IV, Gambar~\ref{fig:fluida_error}--\ref{fig:fluida_re} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\textbf{Panduan Demo Ubah Parameter (Tanya Jawab Kriteria H):} Jalankan perintah \texttt{python simulasi\_fluida\_bola.py --radius-mm 2.0 --rho-bola 2700 --cam 0.5} untuk mensimulasikan bola aluminium dengan \textit{added mass} langsung di terminal; atau jalankan \texttt{buat\_simulink\_fluida} di MATLAB untuk membuka \texttt{model\_fluida\_oli\_white.slx}.
+
+% ==============================================================================
+% DAFTAR PUSTAKA & LAMPIRAN
+% ==============================================================================
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\appendix
+\chapter{Cuplikan Kode Python Modular dan Skrip Gnuplot}
+
+\section{Model Gaya Hambat White dan \textit{Added Mass} (\texttt{simulasi\_fluida\_bola.py})}
+\begin{lstlisting}[style=pythonstyle, language=Python, caption={Implementasi bilangan Reynolds, korelasi White, dan percepatan dengan gaya massa tambahan (Cam).}]
+def drag_force(v, r, rho_f, eta, model, cd_newton=0.47):
+    if v <= 0.0:
+        return 0.0
+    area = math.pi * r * r
+    if model == "stokes":
+        return 6.0 * math.pi * eta * r * v
+    elif model == "kuadratik":
+        return 0.5 * rho_f * cd_newton * area * v * v
+    elif model == "white":
+        Re = (2.0 * rho_f * r * abs(v)) / eta
+        if Re < 1e-8:
+            return 6.0 * math.pi * eta * r * v
+        Cd = (24.0 / Re) + (6.0 / (1.0 + math.sqrt(Re))) + 0.4
+        return 0.5 * rho_f * Cd * area * v * v
+
+def dv_dt(v, r, rho_b, rho_f, eta, model, g=9.81, cd_newton=0.47, cam=0.0):
+    vol, _, mass = sphere_props(r, rho_b)
+    m_eff = mass + cam * rho_f * vol
+    return ((rho_b - rho_f) * vol * g - drag_force(v, r, rho_f, eta, model, cd_newton)) / m_eff
+\end{lstlisting}
+
+\section{Cuplikan Skrip Gnuplot Validasi Terpadu (\texttt{plot\_fluida\_rubrik.gp})}
+\begin{lstlisting}[style=pythonstyle, caption={Cuplikan skrip Gnuplot untuk perbandingan 3 model drag, added mass, dan validasi Simulink ode45.}]
+set encoding utf8
+set terminal pngcairo size 1000,650 enhanced font "Arial,12" lw 2
+set output "latex/figures/fig6_fluida_model_oli.png"
+plot "data/fluida_perbandingan_model_oli.dat" u 1:3 w l title "Drag Kuadratik", \
+     "" u 1:2 w l title "Hukum Stokes", \
+     "" u 1:4 w l title "Model White - Python RK4", \
+     "" u 1:6 w l dt 4 title "White + Added Mass (Cam=0.5)", \
+     "data/fluida_simulink_ode45.dat" u 1:2 w p pt 6 title "MATLAB/Simulink (ode45)"
+\end{lstlisting}
+
+\end{document}
